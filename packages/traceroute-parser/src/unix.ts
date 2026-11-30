@@ -6,7 +6,7 @@ export const unixHeader =
   /^traceroute6? to (\S+)(?:\s+\(([^()\s]+)\))?(?: from (\S+?))?, (\d+) hops max, (\d+) byte packets$/i
 export const unixWarning = /^traceroute6?: Warning: \S+ has multiple addresses; using \S+$/i
 
-function probes(body: string, line: number): Probe[] {
+function probes(body: string, line: number, final: boolean): Probe[] {
   const tokens = body.match(/\[[^\][\r\n]*\]|<MPLS:[^>\s]+>|\S+/g) ?? []
   const result: Probe[] = []
   let responder: Endpoint | undefined
@@ -45,6 +45,12 @@ function probes(body: string, line: number): Probe[] {
           })
       }
     }
+    if (i === tokens.length && final && responder?.ip) {
+      const reply: Probe = { status: 'reply', responder }
+      if (mpls) reply.mpls = mpls
+      result.push(reply)
+      break
+    }
     const time = /^(\d+(?:[.,]\d+)?)(ms|us|µs|μs)?$/.exec(tokens[i++] ?? '')
     if (!time || !responder) invalid('Expected a responder and probe timing.', line)
     const unit = time[2] ?? tokens[i++]
@@ -53,7 +59,10 @@ function probes(body: string, line: number): Probe[] {
     if (!Number.isFinite(rttMs)) invalid('Invalid RTT.', line)
     const reply: Probe = { status: 'reply', responder, rttMs }
     if (mpls) reply.mpls = mpls
-    if (/^!(?:[\w<>-]+)?$/.test(tokens[i] ?? '')) reply.annotation = tokens[i++]
+    const markers = []
+    if (/^\(ecn=(?:passed|bleached|mangled)\)$/.test(tokens[i] ?? '')) markers.push(tokens[i++])
+    if (/^!(?:[\w<>-]+)?$/.test(tokens[i] ?? '')) markers.push(tokens[i++])
+    if (markers.length) reply.annotation = markers.join(' ')
     result.push(reply)
   }
   return result
@@ -63,9 +72,19 @@ export function parseUnix(lines: Line[]): Trace {
   const trace: Trace = { format: 'traceroute', hops: [] }
   let parts: string[] = []
   let rowLine = 0
-  function finishHop() {
+  function finishHop(final = false) {
     const hop = trace.hops.at(-1)
-    if (hop) hop.probes = probes(parts.join(' '), rowLine)
+    if (!hop) return
+    hop.probes = probes(parts.join(' '), rowLine, final)
+    const last = hop.probes.at(-1)
+    if (last?.status === 'reply' && last.rttMs === undefined) {
+      trace.diagnostics = [
+        {
+          line: lines.at(-1)?.number ?? rowLine,
+          message: 'The last responder has no printed RTT.',
+        },
+      ]
+    }
     parts = []
   }
   for (const { text, number } of lines) {
@@ -96,6 +115,6 @@ export function parseUnix(lines: Line[]): Trace {
       invalid('Expected a traceroute hop.', number)
     }
   }
-  finishHop()
+  finishHop(true)
   return trace
 }

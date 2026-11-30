@@ -52,3 +52,34 @@ it('keeps the reported IPv6 source, scoped addresses, and BSD ASN prefix', () =>
     },
   ])
 })
+
+it('keeps an interrupted final reply with its responder and reports the missing RTT', () => {
+  const input =
+    'traceroute to dst (192.0.2.9), 4 hops max, 60 byte packets\n 1 *\n 2 router (192.0.2.2) 0.25 ms 192.0.2.3'
+  const trace = parse(input)
+  expect(trace.hops[1]).toEqual({
+    ttl: 2,
+    probes: [
+      { status: 'reply', responder: { hostname: 'router', ip: '192.0.2.2' }, rttMs: 0.25 },
+      { status: 'reply', responder: { ip: '192.0.2.3' } },
+    ],
+  })
+  expect(trace.diagnostics).toEqual([
+    { line: 3, message: 'The last responder has no printed RTT.' },
+  ])
+})
+
+it('preserves Apple ECN annotations and normalizes microsecond samples', () => {
+  const { hops } = parse('4 edge (192.0.2.2) 125 µs (ecn=bleached) !H 0,500 ms', {
+    format: 'traceroute',
+  })
+  expect(hops[0].probes).toEqual([
+    {
+      status: 'reply',
+      responder: { hostname: 'edge', ip: '192.0.2.2' },
+      rttMs: 0.125,
+      annotation: '(ecn=bleached) !H',
+    },
+    { status: 'reply', responder: { hostname: 'edge', ip: '192.0.2.2' }, rttMs: 0.5 },
+  ])
+})

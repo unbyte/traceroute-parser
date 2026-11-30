@@ -6,7 +6,7 @@ import { tableHeader, tableHops } from './nexttrace-table'
 import type { Endpoint, GeoLocation, Hop, Probe, Trace } from './types'
 
 const header =
-  /^(?:traceroute to|(\S+) ->) (\S+?)(?: \((\S+)\))?, (\d+) hops max, ((?:random <= )?\d+) byte packets(?:, (ICMP|TCP|UDP) mode)?$/i
+  /^(?:traceroute to|(\S+) ->) (\S+?)(?: \((\S+)\))?, (\d+) hops max, ((?:random <= )?\d+) (byte packets|bytes payload)(?:, (ICMP|TCP|UDP) mode)?$/i
 const banner = /^(?:NextTrace\s+v?\d|IP Geo Data Provider:|\[(?:NextTrace API|LeoMoeAPI)\]\s)/
 const title = /^『([^』]+)』$/
 const raw = /^\d{1,3}\|/
@@ -30,7 +30,8 @@ export function nextFormat(lines: Line[]) {
   const body = lines[index + (nav ? 1 : 0)]?.text.trim() ?? ''
   if (tableHeader.test(body)) return 'nexttrace-table'
   if (rawSignature(body)) return 'nexttrace-raw'
-  if (nav && (nav[6] || index > 0 || (nav[3] && !isIP(nav[3])))) return 'nexttrace'
+  if (nav && (nav[7] || nav[6] === 'bytes payload' || index > 0 || (nav[3] && !isIP(nav[3]))))
+    return 'nexttrace'
   const row = /^\d+\s+(.+)$/.exec(body)?.[1] ?? ''
   const grouped = group.exec(row)
   if (grouped && isIP(grouped[1]) && grouped[2].startsWith('AS')) return 'nexttrace'
@@ -189,8 +190,9 @@ export function parseNextText(
       trace.destination = endpoint(trace.target, nav[2], number)
       if (nav[1]) trace.source = endpoint(nav[1], undefined, number)
       trace.maxHops = Number(nav[4])
-      trace.packetSize = nav[5].startsWith('random') ? nav[5] : Number(nav[5])
-      if (nav[6]) trace.protocol = nav[6].toLowerCase() as Trace['protocol']
+      if (nav[6] === 'bytes payload') trace.payloadSize = Number(nav[5])
+      else trace.packetSize = nav[5].startsWith('random') ? nav[5] : Number(nav[5])
+      if (nav[7]) trace.protocol = nav[7].toLowerCase() as Trace['protocol']
       continue
     }
     const stop = /^Trace Stopped: (.+?) at Hop (\d+)(.*)$/.exec(body)

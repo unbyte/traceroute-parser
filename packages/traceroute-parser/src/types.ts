@@ -29,6 +29,8 @@ export interface Trace {
   maxHops?: number
   /** Packet size in bytes, or the producer’s expression for a varying size. */
   packetSize?: number | string
+  /** Probe payload size in bytes when the tool reports it separately. */
+  payloadSize?: number
   /** Start time in the producer’s original time zone and notation. */
   measuredAt?: string
   testCycles?: number
@@ -42,6 +44,8 @@ export interface Trace {
     responses?: string[]
     markers?: string[]
   }
+  /** Recoverable omissions in an otherwise usable capture. Line numbers start at one. */
+  diagnostics?: { line: number; message: string }[]
   hops: Hop[]
 }
 
@@ -87,7 +91,7 @@ export type Probe =
       rttMs?: number
       /** The measured RTT was strictly below rttMs, as in Windows' “<1 ms”. */
       rttLessThan?: true
-      /** The producer's ICMP marker, e.g. !H. */
+      /** The producer’s reply annotation, such as !H or a destination-unreachable message. */
       annotation?: string
       mpls?: MplsLabel[]
     }

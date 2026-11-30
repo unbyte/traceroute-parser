@@ -6,7 +6,7 @@ it('groups consecutive RAW attempts and keeps labeled geographic fields', () => 
   const rows = [
     'NextTrace v1.3.9 2025-01-01',
     'IP Geo Data Provider: LeoMoeAPI',
-    'traceroute to 192.0.2.8 (target.example), 30 hops max, 52 byte packets, ICMP mode',
+    'traceroute to 192.0.2.8 (target.example), 30 hops max, 52 bytes payload, ICMP mode',
     '3|192.0.2.2|gw.example|1.23|64512|中国|广东省|广州|天河|Example Network|23.1|113.2',
     '3|*||||||',
     '7|*||||||',
@@ -18,7 +18,7 @@ it('groups consecutive RAW attempts and keeps labeled geographic fields', () => 
     target: 'target.example',
     destination: { ip: '192.0.2.8', hostname: 'target.example' },
     maxHops: 30,
-    packetSize: 52,
+    payloadSize: 52,
     protocol: 'icmp',
     geoProvider: 'LeoMoeAPI',
     hops: [

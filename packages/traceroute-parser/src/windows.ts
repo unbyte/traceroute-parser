@@ -52,11 +52,13 @@ export function parseWindows(lines: Line[]): Trace {
       samples.push(token[1] === '*' ? '*' : token[2] ? '<1' : Number(token[3]))
     }
     const tail = row[2].slice(timing.lastIndex)
-    if (!samples.length) invalid('Missing tracert timings.', number)
+    const report = /^(.+?) reports:\s*(.+)$/i.exec(tail)
+    if (!samples.length && !report) invalid('Missing tracert timings.', number)
+    if (samples.length + (report ? 1 : 0) > 3) invalid('Too many tracert attempts.', number)
     const host =
       !tail || /^(?:Request timed out\.|请求超时[。.]?)$/i.test(tail)
         ? undefined
-        : windowsHost(tail, number).endpoint
+        : windowsHost(report?.[1] ?? tail, number).endpoint
     hop.probes = samples.map((value): Probe => {
       if (value === '*') return { status: 'timeout' }
       if (!host) invalid('Missing tracert responder.', number)
@@ -64,6 +66,7 @@ export function parseWindows(lines: Line[]): Trace {
         ? { status: 'reply', responder: host, rttMs: 1, rttLessThan: true }
         : { status: 'reply', responder: host, rttMs: value }
     })
+    if (report && host) hop.probes.push({ status: 'reply', responder: host, annotation: report[2] })
   }
   return trace
 }

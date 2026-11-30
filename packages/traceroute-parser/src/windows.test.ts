@@ -45,3 +45,23 @@ it('recognizes Simplified Chinese tracert and numeric destinations', () => {
     hops: [{ ttl: 1, probes: Array(3).fill({ status: 'timeout' }) }],
   })
 })
+
+// Anonymized Windows capture shape from Microsoft Q&A 1655778 and 740651.
+it('keeps an unreachable reply with no RTT and any preceding timeouts', () => {
+  const trace = parse(
+    'Tracing route to 192.0.2.9 over a maximum of 30 hops:\n 17 * gw [192.0.2.2] reports: Destination host unreachable.\nTrace complete.',
+  )
+  expect(trace.hops).toEqual([
+    {
+      ttl: 17,
+      probes: [
+        { status: 'timeout' },
+        {
+          status: 'reply',
+          responder: { ip: '192.0.2.2', hostname: 'gw' },
+          annotation: 'Destination host unreachable.',
+        },
+      ],
+    },
+  ])
+})
