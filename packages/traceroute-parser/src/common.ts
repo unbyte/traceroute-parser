@@ -43,7 +43,7 @@ export function isIP(value: string): boolean {
 
 export function endpoint(name: string, ip?: string, line?: number): Endpoint {
   if (ip !== undefined && !isIP(ip)) invalid('Expected a responder IP address.', line)
-  if (isIP(name)) return { ip: ip ?? name }
+  if (isIP(name)) return ip && ip !== name ? { ip, hostname: name } : { ip: ip ?? name }
   if (!/^[\p{L}\p{N}_-][\p{L}\p{N}._-]*$/u.test(name) || /^[\d.]+$/.test(name))
     invalid('Invalid host or address.', line)
   return ip ? { hostname: name, ip } : { hostname: name }

@@ -10,7 +10,7 @@ import {
   optionalString,
   string,
 } from './structured'
-import type { Endpoint, GeoLocation, HopStatistics, Probe, Trace } from './types'
+import type { Endpoint, GeoLocation, HopStatistics, MeasurementSource, Probe, Trace } from './types'
 import { parseUnix, unixHeader } from './unix'
 
 type Format = 'globalping-traceroute' | 'globalping-mtr'
@@ -46,15 +46,15 @@ export function globalpingFormat(input: JsonObject): Format | undefined {
   return undefined
 }
 
-function resolved(data: JsonObject) {
+function resolved(data: JsonObject): Endpoint | undefined {
   const ip = optionalString(data.resolvedAddress, 'resolvedAddress')
   const hostname = optionalString(data.resolvedHostname, 'resolvedHostname')
-  const name = hostname ?? ip
-  if (name) return endpoint(name, ip)
+  if (ip) return endpoint(hostname ?? ip, ip)
+  if (hostname) return { hostname }
 }
 
 function probeSource(data: JsonObject) {
-  const source: Endpoint = {}
+  const source: MeasurementSource = {}
   const geo: GeoLocation = {}
   for (const field of ['continent', 'region', 'country', 'state', 'city'] as const) {
     const value = optionalString(data[field], field)
@@ -66,6 +66,9 @@ function probeSource(data: JsonObject) {
   if (Object.keys(geo).length) source.geo = geo
   if (data.asn != null) source.asns = [asn(data.asn)]
   if (data.network != null) source.organization = string(data.network, 'network')
+  for (const key of ['tags', 'resolvers'] as const) {
+    if (data[key] != null) source[key] = array(data[key], key).map((value) => string(value, key))
+  }
   return source
 }
 
@@ -200,7 +203,7 @@ export function parseGlobalping(input: JsonObject, format: Format): Trace {
   if (item.probe !== undefined) trace.source = probeSource(object(item.probe, 'probe'))
   if (envelope) {
     trace.target = optionalString(envelope.target, 'target')
-    trace.measuredAt = optionalString(envelope.createdAt, 'createdAt')
+    trace.requestedAt = optionalString(envelope.createdAt, 'createdAt')
     if (envelope.measurementOptions != null) {
       const options = object(envelope.measurementOptions, 'measurementOptions')
       const protocol = optionalString(options.protocol, 'protocol')?.toLowerCase()

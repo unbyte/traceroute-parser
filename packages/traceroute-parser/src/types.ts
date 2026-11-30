@@ -20,7 +20,7 @@ export interface Trace {
   targetLabel?: string
   destination?: Endpoint
   /** The machine or probe that performed the measurement. */
-  source?: Endpoint
+  source?: MeasurementSource
   protocol?: 'icmp' | 'tcp' | 'udp'
   /** Name of the GeoIP data source reported by the tool. */
   geoProvider?: string
@@ -33,6 +33,8 @@ export interface Trace {
   payloadSize?: number
   /** Start time in the producer’s original time zone and notation. */
   measuredAt?: string
+  /** Time the provider created the measurement request. */
+  requestedAt?: string
   testCycles?: number
   bitPattern?: string
   typeOfService?: number
@@ -65,6 +67,12 @@ export interface Endpoint {
   /** Numeric ASNs and any textual labels emitted by the data provider, in source order. */
   asns?: (number | string)[]
   mpls?: MplsLabel[]
+}
+
+/** Identity and optional configuration of the probe that collected the measurement. */
+export interface MeasurementSource extends Endpoint {
+  tags?: string[]
+  resolvers?: string[]
 }
 
 /** A reported TTL. Missing TTLs are left out of the route. */

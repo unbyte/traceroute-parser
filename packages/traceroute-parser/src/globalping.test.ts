@@ -21,6 +21,8 @@ const item = {
   probe: {
     asn: 64512,
     network: 'Test ISP',
+    tags: ['eyeball-network'],
+    resolvers: ['192.0.2.53'],
     city: 'Shanghai',
     state: null,
     country: 'CN',
@@ -48,10 +50,12 @@ it('parses one finished probe item, its bare result, or its one-result envelope'
     source: {
       asns: [64512],
       organization: 'Test ISP',
+      tags: ['eyeball-network'],
+      resolvers: ['192.0.2.53'],
       geo: { city: 'Shanghai', country: 'CN', continent: 'AS', latitude: 0, longitude: 12 },
     },
     protocol: 'udp',
-    measuredAt: envelope.createdAt,
+    requestedAt: envelope.createdAt,
     maxHops: 20,
     packetSize: 60,
   })
@@ -172,3 +176,11 @@ it.each([
 ])('rejects malformed, unfinished and unrelated measurements (%#)', (input) =>
   expect(() => parse(input)).toThrow(),
 )
+
+// The two fields differ in globalping-probe/test/mocks/trace-success-linux.json.
+it('retains an IP-shaped resolved hostname distinct from the resolved address', () => {
+  expect(parse({ ...result, resolvedHostname: '192.0.2.11' }).destination).toEqual({
+    ip: '192.0.2.9',
+    hostname: '192.0.2.11',
+  })
+})
