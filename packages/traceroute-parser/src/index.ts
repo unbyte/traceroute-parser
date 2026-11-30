@@ -1,6 +1,8 @@
 import { type Line, linesOf } from './common'
 import { invalid, TraceParseError } from './errors'
 import { isMtrReport, parseMtrJson, parseMtrReport } from './mtr'
+import { nextFormat, parseNextText } from './nexttrace'
+import { isNextJson, parseNextJson } from './nexttrace-json'
 import { isObject, type JsonObject } from './structured'
 import type { Trace, TraceFormat } from './types'
 import { parseUnix, unixHeader, unixWarning } from './unix'
@@ -27,11 +29,14 @@ function prepare(input: unknown) {
 function recognize(input: Line[] | JsonObject | undefined): TraceFormat | undefined {
   if (!input) return undefined
   if (!Array.isArray(input)) {
+    if (isNextJson(input)) return 'nexttrace-json'
     if (isObject(input.report) && isObject(input.report.mtr) && Array.isArray(input.report.hubs))
       return 'mtr-json'
     return undefined
   }
   const lines = input
+  const next = nextFormat(lines)
+  if (next) return next
   if (isMtrReport(lines)) return 'mtr-report'
   const first = lines[0]?.text.trim() ?? ''
   if (windowsStart.test(first)) return 'tracert'
@@ -61,6 +66,10 @@ export function detect(input: unknown): TraceFormat | undefined {
 export function parse(input: unknown, options?: { format?: TraceFormat }): Trace {
   const prepared = prepare(input)
   const format = options?.format ?? recognize(prepared)
+  if (format === 'nexttrace-json') {
+    if (!isObject(prepared)) invalid('Expected a NextTrace JSON result.')
+    return withHops(parseNextJson(prepared))
+  }
   if (format === 'mtr-json') {
     if (!isObject(prepared)) invalid('Expected an MTR JSON report.')
     return withHops(parseMtrJson(prepared))
@@ -68,6 +77,10 @@ export function parse(input: unknown, options?: { format?: TraceFormat }): Trace
   const lines = Array.isArray(prepared) ? prepared : []
   let trace: Trace
   switch (format) {
+    case 'nexttrace':
+    case 'nexttrace-raw':
+      trace = parseNextText(lines, format)
+      break
     case 'mtr-report':
       trace = parseMtrReport(lines)
       break

@@ -1,5 +1,12 @@
 /** Identifies the input syntax. Unix implementations share the traceroute text format. */
-export type TraceFormat = 'traceroute' | 'tracert' | 'mtr-report' | 'mtr-json'
+export type TraceFormat =
+  | 'traceroute'
+  | 'tracert'
+  | 'mtr-report'
+  | 'mtr-json'
+  | 'nexttrace'
+  | 'nexttrace-raw'
+  | 'nexttrace-json'
 
 /** One observed measurement. Optional fields are present only when reported by the source. */
 export interface Trace {
@@ -9,6 +16,11 @@ export interface Trace {
   destination?: Endpoint
   /** The machine or probe that performed the measurement. */
   source?: Endpoint
+  protocol?: 'icmp' | 'tcp' | 'udp'
+  /** Name of the GeoIP data source reported by the tool. */
+  geoProvider?: string
+  /** Map link emitted by the producer. */
+  mapUrl?: string
   maxHops?: number
   /** Packet size in bytes, or the producer’s expression for a varying size. */
   packetSize?: number | string
@@ -18,7 +30,13 @@ export interface Trace {
   bitPattern?: string
   typeOfService?: number
   /** The producer's explanation for stopping, including ordinary command completion. */
-  termination?: { reason: string }
+  termination?: {
+    reason: string
+    ttl?: number
+    detail?: string
+    responses?: string[]
+    markers?: string[]
+  }
   hops: Hop[]
 }
 
@@ -26,6 +44,15 @@ export interface Trace {
 export interface Endpoint {
   ip?: string
   hostname?: string
+  organization?: string
+  geo?: GeoLocation
+  /** Displayed location and owner text when the output omits field boundaries. */
+  description?: string
+  whois?: string
+  domain?: string
+  isp?: string
+  prefix?: string
+  geoProvider?: string
   /** Numeric ASNs and any textual labels emitted by the data provider, in source order. */
   asns?: (number | string)[]
   mpls?: MplsLabel[]
@@ -42,6 +69,8 @@ export interface Hop {
   annotation?: string
   /** Individual attempts in display order. */
   probes?: Probe[]
+  /** The tool marked this entire TTL unanswered without reporting the number of attempts. */
+  unanswered?: true
 }
 
 /** A measured reply or an explicitly reported unanswered attempt. */
@@ -83,4 +112,18 @@ export interface HopStatistics {
   avgJitterMs?: number
   maxJitterMs?: number
   interarrivalJitterMs?: number
+}
+
+/** Location supplied by the measurement provider. Coordinates are in degrees. */
+export interface GeoLocation {
+  continent?: string
+  country?: string
+  region?: string
+  city?: string
+  district?: string
+  countryEn?: string
+  regionEn?: string
+  cityEn?: string
+  latitude?: number
+  longitude?: number
 }
