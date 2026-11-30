@@ -68,3 +68,9 @@ export function addHop(hops: Hop[], ttl: number, line?: number): Hop {
   hops.push(hop)
   return hop
 }
+
+export function decimal(text: string, line: number) {
+  if (!/^-?\d+(?:\.\d+)?$/.test(text) || !Number.isFinite(Number(text)))
+    invalid('Invalid numeric field.', line)
+  return Number(text)
+}

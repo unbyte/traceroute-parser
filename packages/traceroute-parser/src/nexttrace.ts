@@ -1,4 +1,4 @@
-import { addHop, asns, endpoint, isIP, type Line } from './common'
+import { addHop, asns, decimal, endpoint, isIP, type Line } from './common'
 import { invalid, multiple } from './errors'
 import { bracketLabel } from './mtr'
 import { coordinates } from './nexttrace-json'
@@ -39,12 +39,6 @@ export function nextFormat(lines: Line[]) {
   return undefined
 }
 
-function numeric(text: string, line: number) {
-  if (!/^-?\d+(?:\.\d+)?$/.test(text) || !Number.isFinite(Number(text)))
-    invalid('Invalid numeric field.', line)
-  return Number(text)
-}
-
 function rawProbe(fields: string[], line: number): Probe {
   if (fields.length === 8 && fields[1] === '*' && fields.slice(2).every((s) => !s))
     return { status: 'timeout' }
@@ -58,9 +52,9 @@ function rawProbe(fields: string[], line: number): Probe {
   if (region) geo.region = region
   if (city) geo.city = city
   if (district) geo.district = district
-  coordinates(geo, lat ? numeric(lat, line) : undefined, lng ? numeric(lng, line) : undefined)
+  coordinates(geo, lat ? decimal(lat, line) : undefined, lng ? decimal(lng, line) : undefined)
   if (Object.keys(geo).length) responder.geo = geo
-  const rttMs = numeric(rtt, line)
+  const rttMs = decimal(rtt, line)
   if (rttMs < 0) invalid('Negative RTT.', line)
   return { status: 'reply', responder, rttMs }
 }
@@ -85,7 +79,7 @@ function classicProbe(match: RegExpExecArray, line: number): Probe {
     description = metadata[2] ?? ''
   }
   if (description) responder.description = description
-  const reply: Probe = { status: 'reply', responder, rttMs: numeric(rtt, line) }
+  const reply: Probe = { status: 'reply', responder, rttMs: decimal(rtt, line) }
   if (labels.length) reply.mpls = labels
   return reply
 }
@@ -100,7 +94,7 @@ function groupTimings(body: string, responder: Endpoint, line: number): Probe[] 
     if (/^\*\s*ms$/.test(time)) return { status: 'timeout' }
     const match = /^(\d+(?:\.\d+)?)\s*ms$/.exec(time)
     if (!match) invalid('Invalid NextTrace timing.', line)
-    return { status: 'reply', responder, rttMs: numeric(match[1], line) }
+    return { status: 'reply', responder, rttMs: decimal(match[1], line) }
   })
 }
 
@@ -189,15 +183,15 @@ export function parseNextText(
       trace.target = nav[3] ?? nav[2]
       trace.destination = endpoint(trace.target, nav[2], number)
       if (nav[1]) trace.source = endpoint(nav[1], undefined, number)
-      trace.maxHops = Number(nav[4])
-      if (nav[6] === 'bytes payload') trace.payloadSize = Number(nav[5])
-      else trace.packetSize = nav[5].startsWith('random') ? nav[5] : Number(nav[5])
+      trace.maxHops = decimal(nav[4], number)
+      if (nav[6] === 'bytes payload') trace.payloadSize = decimal(nav[5], number)
+      else trace.packetSize = nav[5].startsWith('random') ? nav[5] : decimal(nav[5], number)
       if (nav[7]) trace.protocol = nav[7].toLowerCase() as Trace['protocol']
       continue
     }
     const stop = /^Trace Stopped: (.+?) at Hop (\d+)(.*)$/.exec(body)
     if (rows.length && stop && !trace.termination) {
-      trace.termination = { reason: stop[1], ttl: Number(stop[2]) }
+      trace.termination = { reason: stop[1], ttl: decimal(stop[2], number) }
       if (stop[3].trim()) trace.termination.detail = stop[3].trim()
       continue
     }

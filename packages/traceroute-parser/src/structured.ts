@@ -34,3 +34,46 @@ export function finite(value: unknown, field: string) {
     invalid(`Expected a finite number for ${field}.`)
   return value
 }
+
+export const inputLimit = 1_048_576
+
+/** Reads own JSON data properties without invoking getters, toJSON or array subclass methods. */
+export function decodedInput(input: JsonObject): JsonObject {
+  let remaining = inputLimit
+
+  function consume(size: number) {
+    remaining -= size
+    if (remaining < 0)
+      throw new TraceParseError('input-too-large', 'Decoded measurement exceeds the input limit.')
+  }
+
+  function property(source: object, key: string, depth: number): unknown {
+    const field = Object.getOwnPropertyDescriptor(source, key)
+    if (!field || !('value' in field)) invalid('Expected a JSON data property.')
+    const value: unknown = field.value
+    consume(key.length + 1)
+    if (typeof value === 'string') consume(value.length)
+    if (typeof value === 'number' && !Number.isFinite(value))
+      invalid('Expected a finite JSON number.')
+    if (value == null || ['number', 'boolean', 'string'].includes(typeof value)) return value
+    if (depth > 64)
+      throw new TraceParseError('input-too-large', 'Decoded measurement is too deeply nested.')
+    if (Array.isArray(value)) {
+      if (value.length > remaining)
+        throw new TraceParseError('input-too-large', 'Decoded array exceeds the input limit.')
+      const values: unknown[] = []
+      for (let i = 0; i < value.length; i++) values.push(property(value, String(i), depth + 1))
+      return values
+    }
+    if (isObject(value)) return record(value, depth + 1)
+    invalid('Expected JSON-compatible measurement data.')
+  }
+
+  function record(source: JsonObject, depth: number) {
+    const copy: JsonObject = Object.create(null)
+    for (const key of Object.keys(source)) copy[key] = property(source, key, depth)
+    return copy
+  }
+
+  return record(input, 0)
+}

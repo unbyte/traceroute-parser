@@ -29,3 +29,34 @@ it.each([
 ])('rejects misleading, ambiguous or unusable captures (%#)', (input, code) => {
   expect(() => parse(input)).toThrowError(expect.objectContaining({ code }))
 })
+
+it('applies input limits to already-decoded data and rejects sparse probe arrays', () => {
+  const result = { Hops: [[{ TTL: 1, Success: false, Address: null }]], TraceMapUrl: '' }
+  expect(() => parse({ ...result, ignored: 'x'.repeat(2 ** 20) })).toThrowError(
+    expect.objectContaining({ code: 'input-too-large' }),
+  )
+  const probes = [{ TTL: 1, Success: false, Address: null }]
+  probes.length = 3
+  expect(() => parse({ ...result, Hops: [probes] })).toThrowError(
+    expect.objectContaining({ code: 'invalid-input' }),
+  )
+})
+
+it('rejects accessor properties without evaluating them', () => {
+  let read = false
+  const input = {
+    get Hops() {
+      read = true
+      return []
+    },
+    TraceMapUrl: '',
+  }
+  expect(() => parse(input)).toThrowError(expect.objectContaining({ code: 'invalid-input' }))
+  expect(detect(input)).toBeUndefined()
+  expect(read).toBe(false)
+})
+
+it('rejects non-finite numeric fields and unterminated ASN paths', () => {
+  expect(() => parse(`Tracing route to target\n 1 ${'9'.repeat(400)} ms 192.0.2.1`)).toThrow()
+  expect(() => parse(`${header}\n1 192.0.2.1 [AS64512 1 ms`)).toThrow()
+})

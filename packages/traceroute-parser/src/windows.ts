@@ -1,4 +1,4 @@
-import { addHop, endpoint, type Line } from './common'
+import { addHop, decimal, endpoint, type Line } from './common'
 import { invalid, multiple } from './errors'
 import type { Probe, Trace } from './types'
 
@@ -29,7 +29,7 @@ export function parseWindows(lines: Line[]): Trace {
       trace.target = host.target
       trace.destination = host.endpoint
       const max = en?.[2] ?? zh?.[1]
-      if (max) trace.maxHops = Number(max)
+      if (max) trace.maxHops = decimal(max, number)
       continue
     }
     if (/^(Trace complete\.|跟踪完成。)$/i.test(body) && trace.hops.length && !trace.termination) {
@@ -49,7 +49,7 @@ export function parseWindows(lines: Line[]): Trace {
         break
       }
       if (token[2] && token[3] !== '1') invalid('Unexpected tracert RTT bound.', number)
-      samples.push(token[1] === '*' ? '*' : token[2] ? '<1' : Number(token[3]))
+      samples.push(token[1] === '*' ? '*' : token[2] ? '<1' : decimal(token[3], number))
     }
     const tail = row[2].slice(timing.lastIndex)
     const report = /^(.+?) reports:\s*(.+)$/i.exec(tail)

@@ -4,7 +4,7 @@ import { globalpingFormat, parseGlobalping } from './globalping'
 import { isGlobalpingTable, isMtrReport, parseMtrJson, parseMtrReport } from './mtr'
 import { nextFormat, parseNextText } from './nexttrace'
 import { isNextJson, parseNextJson } from './nexttrace-json'
-import { isObject, type JsonObject } from './structured'
+import { decodedInput, inputLimit, isObject, type JsonObject } from './structured'
 import type { Trace, TraceFormat } from './types'
 import { parseUnix, unixHeader, unixWarning } from './unix'
 import { parseWindows, windowsStart } from './windows'
@@ -13,12 +13,12 @@ export { TraceParseError, type TraceParseErrorCode } from './errors'
 export type * from './types'
 
 function prepare(input: unknown) {
-  if (typeof input !== 'string') return isObject(input) ? input : undefined
-  if (input.length > 2 ** 20)
+  if (typeof input !== 'string') return isObject(input) ? decodedInput(input) : undefined
+  if (input.length > inputLimit)
     throw new TraceParseError('input-too-large', 'Input exceeds 1,048,576 characters.')
   if (input.trimStart().startsWith('{')) {
     try {
-      const parsed: unknown = JSON.parse(input)
+      const parsed: unknown = JSON.parse(input.trimStart())
       return isObject(parsed) ? parsed : undefined
     } catch {
       invalid('Malformed JSON measurement.')
@@ -52,7 +52,11 @@ function recognize(input: Line[] | JsonObject | undefined): TraceFormat | undefi
   return undefined
 }
 
-/** Recognizes a measurement signature. Returns undefined for unknown or oversized input. */
+/**
+ * Identifies supported terminal text, JSON text or a decoded JSON object by its signature.
+ * Returns undefined when the signature is missing or input exceeds the parser’s limits.
+ * Call parse to validate the complete measurement.
+ */
 export function detect(input: unknown): TraceFormat | undefined {
   try {
     return recognize(prepare(input))
@@ -64,7 +68,11 @@ export function detect(input: unknown): TraceFormat | undefined {
 
 /**
  * Parses one measurement, including captures that begin or end between hops.
- * Supply a format for text that lacks an identifying header.
+ * Supply a format for headerless probe rows. MTR text requires its column header.
+ * For Globalping, pass a finished result, an individual results[i], or a one-result envelope.
+ * Text is limited to 1,048,576 UTF-16 code units and 16,384 per terminal line.
+ * Decoded JSON data has a comparable size budget and a nesting limit of 64.
+ * Inspect diagnostics for omissions recovered from a partial capture.
  * Throws TraceParseError for unknown formats, malformed input or multiple measurements.
  */
 export function parse(input: unknown, options?: { format?: TraceFormat }): Trace {

@@ -1,4 +1,4 @@
-import { addHop, asns, endpoint, type Line } from './common'
+import { addHop, asns, decimal, endpoint, type Line } from './common'
 import { invalid, multiple } from './errors'
 import type { Endpoint, MplsLabel, Probe, Trace } from './types'
 
@@ -19,17 +19,21 @@ function probes(body: string, line: number, final: boolean): Probe[] {
       continue
     }
     let prefix: string | undefined
-    if (tokens[i].startsWith('[')) prefix = tokens[i++].slice(1, -1)
+    if (tokens[i].startsWith('[') && tokens[i].endsWith(']')) prefix = tokens[i++].slice(1, -1)
     if (!/^\d+(?:[.,]\d+)?(?:ms|us|µs|μs)?$/.test(tokens[i] ?? '') || prefix !== undefined) {
       const name = tokens[i++]
       if (!name) invalid('Missing responder.', line)
       const ip = /^\(([^()]+)\)$/.exec(tokens[i] ?? '')?.[1]
       if (ip) i++
       responder = endpoint(name, ip, line)
-      const path = prefix ?? (tokens[i]?.startsWith('[') ? tokens[i++].slice(1, -1) : undefined)
+      const path =
+        prefix ??
+        (tokens[i]?.startsWith('[') && tokens[i].endsWith(']')
+          ? tokens[i++].slice(1, -1)
+          : undefined)
       if (path) responder.asns = asns(path)
       mpls = undefined
-      if (tokens[i]?.startsWith('<MPLS:')) {
+      if (tokens[i]?.startsWith('<MPLS:') && tokens[i].endsWith('>')) {
         mpls = tokens[i++]
           .slice(6, -1)
           .split('/')
@@ -94,8 +98,8 @@ export function parseUnix(lines: Line[]): Trace {
       trace.target = header[1]
       trace.destination = endpoint(header[1], header[2], number)
       if (header[3]) trace.source = endpoint(header[3], undefined, number)
-      trace.maxHops = Number(header[4])
-      trace.packetSize = Number(header[5])
+      trace.maxHops = decimal(header[4], number)
+      trace.packetSize = decimal(header[5], number)
       continue
     }
     if (

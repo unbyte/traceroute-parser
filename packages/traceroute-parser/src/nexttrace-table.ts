@@ -1,4 +1,4 @@
-import { addHop, asns, endpoint, type Line } from './common'
+import { addHop, asns, decimal, endpoint, type Line } from './common'
 import { invalid, multiple } from './errors'
 import type { Hop } from './types'
 
@@ -19,7 +19,7 @@ export function tableHops(lines: Line[]): Hop[] {
         .join('')
         .trim(),
     )
-    const hop = ttl ? addHop(hops, Number(ttl), number) : hops.at(-1)
+    const hop = ttl ? addHop(hops, decimal(ttl, number), number) : hops.at(-1)
     if (!hop) invalid('Missing TTL for a table row.', number)
     hop.probes ??= []
     if (address === '*' && !time && !asn && !location && !owner) {
@@ -39,7 +39,7 @@ export function tableHops(lines: Line[]): Hop[] {
       } else responder.description = location
     }
     if (owner) responder.organization = owner
-    hop.probes.push({ status: 'reply', responder, rttMs: Number(timing[1]) })
+    hop.probes.push({ status: 'reply', responder, rttMs: decimal(timing[1], number) })
   }
   return hops
 }
