@@ -1,5 +1,7 @@
 import { type Line, linesOf } from './common'
 import { invalid, TraceParseError } from './errors'
+import { isMtrReport, parseMtrJson, parseMtrReport } from './mtr'
+import { isObject, type JsonObject } from './structured'
 import type { Trace, TraceFormat } from './types'
 import { parseUnix, unixHeader, unixWarning } from './unix'
 import { parseWindows, windowsStart } from './windows'
@@ -8,13 +10,29 @@ export { TraceParseError, type TraceParseErrorCode } from './errors'
 export type * from './types'
 
 function prepare(input: unknown) {
-  if (typeof input !== 'string') return []
+  if (typeof input !== 'string') return isObject(input) ? input : undefined
   if (input.length > 2 ** 20)
     throw new TraceParseError('input-too-large', 'Input exceeds 1,048,576 characters.')
+  if (input.trimStart().startsWith('{')) {
+    try {
+      const parsed: unknown = JSON.parse(input)
+      return isObject(parsed) ? parsed : undefined
+    } catch {
+      invalid('Malformed JSON measurement.')
+    }
+  }
   return linesOf(input)
 }
 
-function recognize(lines: Line[]): TraceFormat | undefined {
+function recognize(input: Line[] | JsonObject | undefined): TraceFormat | undefined {
+  if (!input) return undefined
+  if (!Array.isArray(input)) {
+    if (isObject(input.report) && isObject(input.report.mtr) && Array.isArray(input.report.hubs))
+      return 'mtr-json'
+    return undefined
+  }
+  const lines = input
+  if (isMtrReport(lines)) return 'mtr-report'
   const first = lines[0]?.text.trim() ?? ''
   if (windowsStart.test(first)) return 'tracert'
   if (
@@ -41,10 +59,18 @@ export function detect(input: unknown): TraceFormat | undefined {
  * Throws TraceParseError for unknown formats, malformed input or multiple measurements.
  */
 export function parse(input: unknown, options?: { format?: TraceFormat }): Trace {
-  const lines = prepare(input)
-  const format = options?.format ?? recognize(lines)
+  const prepared = prepare(input)
+  const format = options?.format ?? recognize(prepared)
+  if (format === 'mtr-json') {
+    if (!isObject(prepared)) invalid('Expected an MTR JSON report.')
+    return withHops(parseMtrJson(prepared))
+  }
+  const lines = Array.isArray(prepared) ? prepared : []
   let trace: Trace
   switch (format) {
+    case 'mtr-report':
+      trace = parseMtrReport(lines)
+      break
     case 'traceroute':
       trace = parseUnix(lines)
       break
@@ -54,6 +80,10 @@ export function parse(input: unknown, options?: { format?: TraceFormat }): Trace
     default:
       throw new TraceParseError('unknown-format', 'Unrecognized measurement format.')
   }
+  return withHops(trace)
+}
+
+function withHops(trace: Trace) {
   if (!trace.hops.length) invalid('The measurement contains no hops.')
   return trace
 }
