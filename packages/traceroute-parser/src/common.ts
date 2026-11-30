@@ -12,7 +12,7 @@ export function linesOf(input: string): Line[] {
     if (raw.length > 16384)
       throw new TraceParseError('input-too-large', 'Text line exceeds 16 KiB.', index + 1)
     // biome-ignore lint/suspicious/noControlCharactersInRegex: terminal colors begin with ESC.
-    const text = raw.replace(/\u001b\[[0-9;:]*m/g, '').trimEnd()
+    const text = raw.replace(/\u001b\[(?:[0-9;:]*m|H|2J)/g, '').trimEnd()
     if (text.trimStart()) lines.push({ number: index + 1, text })
   }
   return lines

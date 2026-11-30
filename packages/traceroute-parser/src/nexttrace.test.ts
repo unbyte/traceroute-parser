@@ -141,3 +141,24 @@ it.each([
   '1|192.0.2.1||bad|64512||||||0|0',
   'IP Geo Data Provider: IP.SB\ntraceroute to 192.0.2.1, 30 hops max, 32 byte packets\n1 192.0.2.2 AS64512 location\nmalformed timing',
 ])('rejects inconsistent text and JSON (%#)', (input) => expect(() => parse(input)).toThrow())
+
+it('parses one titled fast-trace section and rejects concatenated destinations', () => {
+  const section =
+    '『 广州移动 』\ntraceroute to 192.0.2.1, 30 hops max, 52 byte packets, ICMP mode\n1   *'
+  expect(parse(section)).toMatchObject({
+    format: 'nexttrace',
+    targetLabel: '广州移动',
+    hops: [{ ttl: 1, unanswered: true }],
+  })
+  expect(() => parse([section, section].join('\n'))).toThrowError(
+    expect.objectContaining({ code: 'multiple-measurements' }),
+  )
+})
+
+// oneclickvirt/nt3 34bb950 suppresses repeated stars and omits TTLs in this ECS rendering.
+it('rejects a VPS summary whose original hop numbers cannot be recovered', () => {
+  const input =
+    '广州移动 - ICMP v4 -traceroute to 192.0.2.1, 30 hops max, 52 byte packets\n*\n1.20 ms     AS64512    [EXAMPLE]    广东 广州'
+  expect(detect(input)).toBeUndefined()
+  expect(() => parse(input)).toThrow()
+})

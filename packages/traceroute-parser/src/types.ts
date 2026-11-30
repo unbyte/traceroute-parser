@@ -8,6 +8,7 @@ export type TraceFormat =
   | 'globalping-traceroute'
   | 'nexttrace'
   | 'nexttrace-raw'
+  | 'nexttrace-table'
   | 'nexttrace-json'
 
 /** One observed measurement. Optional fields are present only when reported by the source. */
@@ -15,6 +16,8 @@ export interface Trace {
   format: TraceFormat
   /** The target named in the command header or measurement request. */
   target?: string
+  /** Target description printed above a NextTrace fast-trace section. */
+  targetLabel?: string
   destination?: Endpoint
   /** The machine or probe that performed the measurement. */
   source?: Endpoint

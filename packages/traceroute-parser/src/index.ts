@@ -92,6 +92,7 @@ export function parse(input: unknown, options?: { format?: TraceFormat }): Trace
   let trace: Trace
   switch (format) {
     case 'nexttrace':
+    case 'nexttrace-table':
     case 'nexttrace-raw':
       trace = parseNextText(lines, format)
       break
