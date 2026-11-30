@@ -1,6 +1,7 @@
 import { type Line, linesOf } from './common'
 import { invalid, TraceParseError } from './errors'
-import { isMtrReport, parseMtrJson, parseMtrReport } from './mtr'
+import { globalpingFormat, parseGlobalping } from './globalping'
+import { isGlobalpingTable, isMtrReport, parseMtrJson, parseMtrReport } from './mtr'
 import { nextFormat, parseNextText } from './nexttrace'
 import { isNextJson, parseNextJson } from './nexttrace-json'
 import { isObject, type JsonObject } from './structured'
@@ -29,6 +30,8 @@ function prepare(input: unknown) {
 function recognize(input: Line[] | JsonObject | undefined): TraceFormat | undefined {
   if (!input) return undefined
   if (!Array.isArray(input)) {
+    const globalping = globalpingFormat(input)
+    if (globalping) return globalping
     if (isNextJson(input)) return 'nexttrace-json'
     if (isObject(input.report) && isObject(input.report.mtr) && Array.isArray(input.report.hubs))
       return 'mtr-json'
@@ -37,6 +40,7 @@ function recognize(input: Line[] | JsonObject | undefined): TraceFormat | undefi
   const lines = input
   const next = nextFormat(lines)
   if (next) return next
+  if (isGlobalpingTable(lines[0]?.text ?? '')) return 'globalping-mtr'
   if (isMtrReport(lines)) return 'mtr-report'
   const first = lines[0]?.text.trim() ?? ''
   if (windowsStart.test(first)) return 'tracert'
@@ -66,6 +70,16 @@ export function detect(input: unknown): TraceFormat | undefined {
 export function parse(input: unknown, options?: { format?: TraceFormat }): Trace {
   const prepared = prepare(input)
   const format = options?.format ?? recognize(prepared)
+  if (format === 'globalping-traceroute' || format === 'globalping-mtr') {
+    if (isObject(prepared)) return withHops(parseGlobalping(prepared, format))
+    if (
+      Array.isArray(prepared) &&
+      format === 'globalping-mtr' &&
+      isGlobalpingTable(prepared[0]?.text ?? '')
+    )
+      return withHops(parseMtrReport(prepared))
+    invalid('Expected a Globalping probe result.')
+  }
   if (format === 'nexttrace-json') {
     if (!isObject(prepared)) invalid('Expected a NextTrace JSON result.')
     return withHops(parseNextJson(prepared))

@@ -4,6 +4,8 @@ export type TraceFormat =
   | 'tracert'
   | 'mtr-report'
   | 'mtr-json'
+  | 'globalping-mtr'
+  | 'globalping-traceroute'
   | 'nexttrace'
   | 'nexttrace-raw'
   | 'nexttrace-json'
@@ -117,6 +119,7 @@ export interface HopStatistics {
 /** Location supplied by the measurement provider. Coordinates are in degrees. */
 export interface GeoLocation {
   continent?: string
+  state?: string
   country?: string
   region?: string
   city?: string

@@ -27,8 +27,17 @@ function isColumn(name: string): name is Column {
 
 function reportHeader(text: string) {
   const [host, source, ...fields] = text.trim().split(/\s+/)
+  if (isGlobalpingTable(text))
+    return {
+      fields: ['Loss%', 'Drop', 'Rcv', 'Avg', 'StDev', 'Javg'] as Column[],
+      source: undefined,
+    }
   if (host === 'HOST:' && source && fields.length && fields.every(isColumn))
     return { source, fields }
+}
+
+export function isGlobalpingTable(header: string) {
+  return /^Host\s+Loss%\s+Drop\s+Rcv\s+Avg\s+StDev\s+Javg$/.test(header.trim())
 }
 
 export function isMtrReport(lines: Line[]) {
@@ -54,7 +63,7 @@ export function setStatistic(
 }
 
 function path(hop: Hop, host: string, asn?: string, line?: number) {
-  if (host === '???' || host === '(waiting for reply)') return
+  if (host === '???') return
   if (/^\([^()]+\)$/.test(host)) {
     hop.annotation = host.slice(1, -1)
     return
@@ -69,7 +78,7 @@ function path(hop: Hop, host: string, asn?: string, line?: number) {
 }
 
 function textPath(hop: Hop, text: string, line: number) {
-  const match = /^(?:(AS\S+)\s+)?(.+)$/i.exec(text)
+  const match = /^(?:(AS\S+(?:\s+\d+)*)(?:\s+))?(.+)$/i.exec(text)
   if (!match) invalid('Missing MTR host.', line)
   return path(hop, match[2], match[1], line)
 }
@@ -100,7 +109,8 @@ export function parseMtrReport(lines: Line[]): Trace {
     if (header) {
       if (fields) multiple(number)
       fields = header.fields
-      trace.source = endpoint(header.source, undefined, number)
+      if (header.source) trace.source = endpoint(header.source, undefined, number)
+      else trace.format = 'globalping-mtr'
       continue
     }
     if (!fields) invalid('Missing MTR column header.', number)
@@ -117,6 +127,11 @@ export function parseMtrReport(lines: Line[]): Trace {
       continue
     }
     const hop = addHop(trace.hops, Number(row[1]), number)
+    if (trace.format === 'globalping-mtr' && row[2].endsWith('(waiting for reply)')) {
+      textPath(hop, row[2], number)
+      responder = undefined
+      continue
+    }
     const tokens = row[2].split(/\s+/)
     const values = tokens.splice(-fields.length)
     responder = textPath(hop, tokens.join(' '), number)
