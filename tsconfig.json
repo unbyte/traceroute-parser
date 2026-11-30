@@ -6,9 +6,6 @@
     },
     {
       "path": "./packages/traceroute-parser"
-    },
-    {
-      "path": "./packages/traceroute-parser-core"
     }
   ]
 }
