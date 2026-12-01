@@ -679,6 +679,60 @@ exports[`traceroute > freebsd-ipv6.txt 1`] = `
 }
 `;
 
+exports[`traceroute > interrupted-reply.txt 1`] = `
+{
+  "destination": {
+    "hostname": "dst.example",
+    "ip": "192.0.2.9",
+  },
+  "diagnostics": [
+    {
+      "line": 4,
+      "message": "The last responder has no printed RTT.",
+    },
+  ],
+  "format": "traceroute",
+  "hops": [
+    {
+      "probes": [
+        {
+          "status": "timeout",
+        },
+        {
+          "status": "timeout",
+        },
+        {
+          "status": "timeout",
+        },
+      ],
+      "ttl": 5,
+    },
+    {
+      "probes": [
+        {
+          "responder": {
+            "hostname": "edge.example",
+            "ip": "192.0.2.7",
+          },
+          "rttMs": 1.5,
+          "status": "reply",
+        },
+        {
+          "responder": {
+            "ip": "192.0.2.8",
+          },
+          "status": "reply",
+        },
+      ],
+      "ttl": 7,
+    },
+  ],
+  "maxHops": 30,
+  "packetSize": 60,
+  "target": "dst.example",
+}
+`;
+
 exports[`traceroute > linux-mpls.txt 1`] = `
 {
   "destination": {

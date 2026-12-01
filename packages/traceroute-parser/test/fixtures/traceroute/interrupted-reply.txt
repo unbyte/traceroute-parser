@@ -1,0 +1,4 @@
+traceroute to dst.example (192.0.2.9), 30 hops max, 60 byte packets
+ 5  * * *
+
+ 7  edge.example (192.0.2.7)  1.5 ms  192.0.2.8

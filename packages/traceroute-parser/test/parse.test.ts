@@ -53,9 +53,10 @@ it('accepts a finished Globalping result containing only its MTR table', () => {
 })
 
 it.each([
-  ['carrier-summary.txt', 'unknown-format'],
-  ['mixed-benchmark.txt', 'invalid-input'],
-])('rejects %s', (filename, code) => {
+  { filename: 'carrier-summary.txt', code: 'unknown-format', line: undefined },
+  { filename: 'mixed-benchmark.txt', code: 'invalid-input', line: 3 },
+  { filename: 'two-fast-trace-sections.txt', code: 'multiple-measurements', line: 5 },
+])('rejects $filename', ({ filename, code, line }) => {
   const input = readFileSync(join(fixtures, 'rejected', filename), 'utf8')
-  expect(() => parse(input)).toThrowError(expect.objectContaining({ code }))
+  expect(() => parse(input)).toThrowError(expect.objectContaining({ code, line }))
 })

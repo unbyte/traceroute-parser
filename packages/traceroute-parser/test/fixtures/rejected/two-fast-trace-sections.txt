@@ -1,0 +1,7 @@
+『 广州移动 』
+traceroute to 192.0.2.1, 30 hops max, 52 byte packets, ICMP mode
+ 1   *
+
+『 上海联通 』
+traceroute to 192.0.2.2, 30 hops max, 52 byte packets, ICMP mode
+ 1   *
