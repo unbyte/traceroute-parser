@@ -1,0 +1,50 @@
+{
+  "scoped-ipv6.json": {
+    "format": "nexttrace-json",
+    "hops": [
+      {
+        "probes": [
+          {
+            "mpls": [
+              {
+                "bottomOfStack": true,
+                "label": 99,
+                "trafficClass": 0,
+                "ttl": 62,
+              },
+            ],
+            "responder": {
+              "asns": [
+                64512,
+                64513,
+              ],
+              "geo": {
+                "countryEn": "Example",
+                "latitude": 0,
+                "longitude": 10,
+              },
+              "ip": "fe80::1%en0",
+            },
+            "rttMs": 1.234567,
+            "status": "reply",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 2,
+      },
+    ],
+    "mapUrl": "https://example.test/map",
+    "termination": {
+      "markers": [
+        "!H",
+      ],
+      "reason": "max_hops",
+      "responses": [
+        "ICMP Host Unreachable",
+      ],
+      "ttl": 2,
+    },
+  },
+}

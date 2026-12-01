@@ -1,0 +1,418 @@
+{
+  "freebsd-ipv6.txt": {
+    "destination": {
+      "hostname": "turner-tls.map.fastly.net",
+      "ip": "2a04:4e42::323",
+    },
+    "format": "traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 1,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "2001:db8::2",
+            },
+            "rttMs": 27.603,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "ip": "2001:db8::2",
+            },
+            "rttMs": 28.659,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "ip": "2001:db8::2",
+            },
+            "rttMs": 33.235,
+            "status": "reply",
+          },
+        ],
+        "ttl": 2,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 3,
+      },
+    ],
+    "maxHops": 64,
+    "packetSize": 20,
+    "source": {
+      "ip": "2001:db8::1",
+    },
+    "target": "turner-tls.map.fastly.net",
+  },
+  "headerless.txt": {
+    "format": "traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "gateway",
+            },
+            "rttMs": 4,
+            "status": "reply",
+          },
+        ],
+        "ttl": 8,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 10,
+      },
+    ],
+  },
+  "interrupted-reply.txt": {
+    "destination": {
+      "hostname": "dst.example",
+      "ip": "192.0.2.9",
+    },
+    "diagnostics": [
+      {
+        "line": 4,
+        "message": "The last responder has no printed RTT.",
+      },
+    ],
+    "format": "traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 5,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "edge.example",
+              "ip": "192.0.2.7",
+            },
+            "rttMs": 1.5,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "ip": "192.0.2.8",
+            },
+            "status": "reply",
+          },
+        ],
+        "ttl": 7,
+      },
+    ],
+    "maxHops": 30,
+    "packetSize": 60,
+    "target": "dst.example",
+  },
+  "linux-mpls.txt": {
+    "destination": {
+      "hostname": "dest.example",
+      "ip": "192.0.2.1",
+    },
+    "format": "traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "annotation": "!H",
+            "mpls": [
+              {
+                "bottomOfStack": true,
+                "label": 16,
+                "trafficClass": 0,
+                "ttl": 61,
+              },
+            ],
+            "responder": {
+              "asns": [
+                64512,
+              ],
+              "hostname": "gw",
+              "ip": "10.0.0.1",
+            },
+            "rttMs": 0,
+            "status": "reply",
+          },
+          {
+            "status": "timeout",
+          },
+          {
+            "mpls": [
+              {
+                "bottomOfStack": true,
+                "label": 16,
+                "trafficClass": 0,
+                "ttl": 61,
+              },
+            ],
+            "responder": {
+              "asns": [
+                64512,
+              ],
+              "hostname": "gw",
+              "ip": "10.0.0.1",
+            },
+            "rttMs": 0.015,
+            "status": "reply",
+          },
+          {
+            "annotation": "!<13>",
+            "responder": {
+              "asns": [
+                64513,
+              ],
+              "hostname": "alternate",
+              "ip": "192.0.2.3",
+            },
+            "rttMs": 2,
+            "status": "reply",
+          },
+        ],
+        "ttl": 4,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 9,
+      },
+    ],
+    "maxHops": 30,
+    "packetSize": 60,
+    "target": "dest.example",
+  },
+  "linux-numeric.txt": {
+    "destination": {
+      "hostname": "www.koumbit.org",
+      "ip": "199.58.80.40",
+    },
+    "format": "traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "192.168.2.1",
+            },
+            "rttMs": 3.425,
+            "status": "reply",
+          },
+        ],
+        "ttl": 1,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "24.212.242.17",
+            },
+            "rttMs": 16.153,
+            "status": "reply",
+          },
+        ],
+        "ttl": 2,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "10.170.192.58",
+            },
+            "rttMs": 17.231,
+            "status": "reply",
+          },
+        ],
+        "ttl": 3,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "192.171.61.161",
+            },
+            "rttMs": 25.393,
+            "status": "reply",
+          },
+        ],
+        "ttl": 4,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "206.248.189.97",
+            },
+            "rttMs": 25.322,
+            "status": "reply",
+          },
+        ],
+        "ttl": 5,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "198.179.18.41",
+            },
+            "rttMs": 23.755,
+            "status": "reply",
+          },
+        ],
+        "ttl": 6,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "64.15.69.54",
+            },
+            "rttMs": 25.091,
+            "status": "reply",
+          },
+        ],
+        "ttl": 7,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "199.58.80.40",
+            },
+            "rttMs": 25.196,
+            "status": "reply",
+          },
+        ],
+        "ttl": 8,
+      },
+    ],
+    "maxHops": 30,
+    "packetSize": 60,
+    "target": "www.koumbit.org",
+  },
+  "macos-warning.txt": {
+    "destination": {
+      "hostname": "cnn.com",
+      "ip": "151.101.129.67",
+    },
+    "format": "traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "dsldevice",
+              "ip": "192.168.1.254",
+            },
+            "rttMs": 4.478,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "dsldevice",
+              "ip": "192.168.1.254",
+            },
+            "rttMs": 3.907,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "dsldevice",
+              "ip": "192.168.1.254",
+            },
+            "rttMs": 4.849,
+            "status": "reply",
+          },
+        ],
+        "ttl": 1,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "uplink.example",
+              "ip": "192.0.2.2",
+            },
+            "rttMs": 23.53,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "uplink.example",
+              "ip": "192.0.2.2",
+            },
+            "rttMs": 26.518,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "uplink.example",
+              "ip": "192.0.2.2",
+            },
+            "rttMs": 23.48,
+            "status": "reply",
+          },
+        ],
+        "ttl": 2,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 3,
+      },
+    ],
+    "maxHops": 64,
+    "packetSize": 52,
+    "target": "cnn.com",
+  },
+}

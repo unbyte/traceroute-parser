@@ -1,0 +1,140 @@
+{
+  "chinese.txt": {
+    "destination": {
+      "ip": "192.0.2.1",
+    },
+    "format": "tracert",
+    "hops": [
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 1,
+      },
+    ],
+    "maxHops": 30,
+    "target": "192.0.2.1",
+    "termination": {
+      "reason": "跟踪完成。",
+    },
+  },
+  "english.txt": {
+    "destination": {
+      "hostname": "e13678.dscb.akamaiedge.net",
+      "ip": "23.216.93.114",
+    },
+    "format": "tracert",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "gateway.mshome.net",
+              "ip": "172.26.96.1",
+            },
+            "rttMs": 1,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "gateway.mshome.net",
+              "ip": "172.26.96.1",
+            },
+            "rttMs": 1,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "gateway.mshome.net",
+              "ip": "172.26.96.1",
+            },
+            "rttLessThan": true,
+            "rttMs": 1,
+            "status": "reply",
+          },
+        ],
+        "ttl": 1,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "ae20.r03.border101.atl02.fab.netarch.akamai.com",
+              "ip": "23.203.144.21",
+            },
+            "rttMs": 67,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "ae20.r03.border101.atl02.fab.netarch.akamai.com",
+              "ip": "23.203.144.21",
+            },
+            "rttMs": 287,
+            "status": "reply",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 13,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 14,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "a23-216-93-114.deploy.static.akamaitechnologies.com",
+              "ip": "23.216.93.114",
+            },
+            "rttMs": 204,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "a23-216-93-114.deploy.static.akamaitechnologies.com",
+              "ip": "23.216.93.114",
+            },
+            "rttMs": 58,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "a23-216-93-114.deploy.static.akamaitechnologies.com",
+              "ip": "23.216.93.114",
+            },
+            "rttMs": 51,
+            "status": "reply",
+          },
+        ],
+        "ttl": 17,
+      },
+    ],
+    "maxHops": 30,
+    "target": "e13678.dscb.akamaiedge.net",
+    "termination": {
+      "reason": "Trace complete.",
+    },
+  },
+}

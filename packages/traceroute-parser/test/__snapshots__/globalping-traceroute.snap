@@ -1,0 +1,112 @@
+{
+  "envelope.json": {
+    "destination": {
+      "hostname": "ptr.example",
+      "ip": "192.0.2.9",
+    },
+    "format": "globalping-traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "responder": {
+              "hostname": "gateway",
+              "ip": "192.0.2.1",
+            },
+            "rttMs": 0,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "ip": "192.0.2.2",
+            },
+            "rttMs": 1,
+            "status": "reply",
+          },
+        ],
+        "ttl": 1,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 2,
+      },
+    ],
+    "maxHops": 20,
+    "packetSize": 60,
+    "protocol": "udp",
+    "requestedAt": "2025-02-01T00:00:00Z",
+    "source": {
+      "asns": [
+        64512,
+      ],
+      "geo": {
+        "city": "Shanghai",
+        "continent": "AS",
+        "country": "CN",
+        "latitude": 0,
+        "longitude": 12,
+      },
+      "organization": "Test ISP",
+      "resolvers": [
+        "192.0.2.53",
+      ],
+      "tags": [
+        "eyeball-network",
+      ],
+    },
+    "target": "target.example",
+  },
+  "probe-result.json": {
+    "destination": {
+      "hostname": "142.250.160.116",
+      "ip": "216.239.38.21",
+    },
+    "format": "globalping-traceroute",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "hostname": "_gateway",
+              "ip": "192.168.0.1",
+            },
+            "rttMs": 1.619,
+            "status": "reply",
+          },
+          {
+            "responder": {
+              "hostname": "_gateway",
+              "ip": "192.168.0.1",
+            },
+            "rttMs": 2.465,
+            "status": "reply",
+          },
+        ],
+        "ttl": 1,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 2,
+      },
+    ],
+    "maxHops": 20,
+    "packetSize": 60,
+  },
+}

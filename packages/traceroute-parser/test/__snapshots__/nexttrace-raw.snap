@@ -1,0 +1,52 @@
+{
+  "v1.3.9.txt": {
+    "destination": {
+      "hostname": "target.example",
+      "ip": "192.0.2.8",
+    },
+    "format": "nexttrace-raw",
+    "geoProvider": "LeoMoeAPI",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "asns": [
+                64512,
+              ],
+              "geo": {
+                "city": "广州",
+                "country": "中国",
+                "district": "天河",
+                "latitude": 23.1,
+                "longitude": 113.2,
+                "region": "广东省",
+              },
+              "hostname": "gw.example",
+              "ip": "192.0.2.2",
+              "organization": "Example Network",
+            },
+            "rttMs": 1.23,
+            "status": "reply",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 3,
+      },
+      {
+        "probes": [
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 7,
+      },
+    ],
+    "maxHops": 30,
+    "payloadSize": 52,
+    "protocol": "icmp",
+    "target": "target.example",
+  },
+}

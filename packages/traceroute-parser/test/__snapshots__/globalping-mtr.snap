@@ -1,0 +1,81 @@
+{
+  "probe-result.json": {
+    "destination": {
+      "hostname": "lhr25s31-in-f14.1e100.net",
+      "ip": "1.1.1.1",
+    },
+    "format": "globalping-mtr",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "192.168.0.1",
+            },
+            "rttMs": 0,
+            "status": "reply",
+          },
+        ],
+        "responders": [
+          {
+            "ip": "192.168.0.1",
+          },
+        ],
+        "summary": {
+          "avgJitterMs": 0,
+          "avgRttMs": 0,
+          "dropped": 2,
+          "lossPercent": 66.7,
+          "maxJitterMs": 0,
+          "maxRttMs": 0,
+          "minJitterMs": 0,
+          "minRttMs": 0,
+          "received": 1,
+          "sent": 3,
+          "stddevRttMs": 0,
+        },
+        "ttl": 1,
+      },
+      {
+        "probes": [],
+        "summary": {
+          "dropped": 3,
+          "lossPercent": 100,
+          "received": 0,
+          "sent": 3,
+        },
+        "ttl": 2,
+      },
+    ],
+  },
+  "waiting-for-reply.txt": {
+    "format": "globalping-mtr",
+    "hops": [
+      {
+        "responders": [
+          {
+            "asns": [
+              64512,
+              64513,
+            ],
+            "hostname": "edge",
+            "ip": "192.0.2.1",
+          },
+        ],
+        "summary": {
+          "avgJitterMs": 0.3,
+          "avgRttMs": 0.1,
+          "dropped": 0,
+          "lossPercent": 0,
+          "received": 3,
+          "stddevRttMs": 0.2,
+        },
+        "ttl": 1,
+      },
+      {
+        "annotation": "waiting for reply",
+        "ttl": 2,
+      },
+    ],
+  },
+}

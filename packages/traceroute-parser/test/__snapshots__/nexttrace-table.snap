@@ -1,0 +1,53 @@
+{
+  "legacy-heading.txt": {
+    "destination": {
+      "ip": "192.0.2.8",
+    },
+    "format": "nexttrace-table",
+    "geoProvider": "IP.SB",
+    "hops": [
+      {
+        "probes": [
+          {
+            "responder": {
+              "asns": [
+                64512,
+              ],
+              "geo": {
+                "city": "City",
+                "country": "CN",
+                "region": "RG",
+              },
+              "hostname": "gw",
+              "ip": "192.0.2.1",
+              "organization": "Example Transit",
+            },
+            "rttMs": 1,
+            "status": "reply",
+          },
+          {
+            "status": "timeout",
+          },
+        ],
+        "ttl": 4,
+      },
+      {
+        "probes": [
+          {
+            "responder": {
+              "ip": "192.0.2.9",
+              "organization": "Example Network",
+            },
+            "rttMs": 0,
+            "status": "reply",
+          },
+        ],
+        "ttl": 9,
+      },
+    ],
+    "maxHops": 30,
+    "packetSize": 52,
+    "protocol": "icmp",
+    "target": "192.0.2.8",
+  },
+}

@@ -1,22 +1,36 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { detect, parse } from '../src'
+import { detect, parse, type TraceFormat } from '../src'
+
+interface Fixture {
+  filename: string
+  input: string
+  explicitFormat?: TraceFormat
+}
 
 const fixtures = join(import.meta.dirname, 'fixtures')
 
 for (const entry of readdirSync(fixtures, { withFileTypes: true })) {
   if (!entry.isDirectory() || entry.name === 'rejected') continue
   const format = entry.name
-  const directory = join(fixtures, format)
-
   describe(format, () => {
-    it.each(readdirSync(directory).sort())('%s', (filename) => {
-      const input = readFileSync(join(directory, filename), 'utf8')
-      expect(detect(input)).toBe(format)
-      const trace = parse(input)
+    const directory = join(fixtures, format)
+    const cases: Fixture[] = readdirSync(directory)
+      .sort()
+      .map((filename) => ({ filename, input: readFileSync(join(directory, filename), 'utf8') }))
+    if (format === 'traceroute') {
+      cases.push({
+        filename: 'headerless.txt',
+        input: readFileSync(join(fixtures, 'headerless.txt'), 'utf8'),
+        explicitFormat: format,
+      })
+    }
+
+    it.each(cases)('$filename', ({ filename, input, explicitFormat }) => {
+      expect(detect(input)).toBe(explicitFormat ? undefined : format)
+      const trace = parse(input, { format: explicitFormat })
       expect(trace.format).toBe(format)
-      expect(trace).toMatchSnapshot()
 
       if (filename.endsWith('.json')) {
         const decoded: unknown = JSON.parse(input)
@@ -24,14 +38,18 @@ for (const entry of readdirSync(fixtures, { withFileTypes: true })) {
         expect(parse(decoded)).toStrictEqual(trace)
       }
     })
+
+    it('matches the parsed captures', async () => {
+      const traces = Object.fromEntries(
+        cases.map(({ filename, input, explicitFormat }) => [
+          filename,
+          parse(input, { format: explicitFormat }),
+        ]),
+      )
+      await expect(traces).toMatchFileSnapshot(`./__snapshots__/${format}.snap`)
+    })
   })
 }
-
-it('parses headerless hops when the caller selects Unix traceroute', () => {
-  const input = readFileSync(join(fixtures, 'headerless.txt'), 'utf8')
-  expect(detect(input)).toBeUndefined()
-  expect(parse(input, { format: 'traceroute' })).toMatchSnapshot()
-})
 
 it('preserves the probe origin when given an individual Globalping result item', () => {
   const envelope = JSON.parse(

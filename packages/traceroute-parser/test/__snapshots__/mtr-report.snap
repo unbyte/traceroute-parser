@@ -1,0 +1,48 @@
+{
+  "wide-with-alternates.txt": {
+    "format": "mtr-report",
+    "hops": [
+      {
+        "responders": [
+          {
+            "asns": [
+              64512,
+            ],
+            "hostname": "gw.example",
+            "ip": "192.0.2.1",
+          },
+          {
+            "ip": "192.0.2.2",
+            "mpls": [
+              {
+                "bottomOfStack": true,
+                "label": 100,
+                "trafficClass": 0,
+                "ttl": 63,
+              },
+            ],
+          },
+        ],
+        "summary": {
+          "avgJitterMs": 0.1,
+          "lossPercent": 0,
+          "received": 10,
+          "sent": 10,
+        },
+        "ttl": 4,
+      },
+      {
+        "summary": {
+          "lossPercent": 100,
+          "received": 0,
+          "sent": 10,
+        },
+        "ttl": 9,
+      },
+    ],
+    "measuredAt": "2025-03-02T12:34:56+0000",
+    "source": {
+      "hostname": "origin.example",
+    },
+  },
+}

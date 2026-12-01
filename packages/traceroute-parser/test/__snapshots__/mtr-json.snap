@@ -1,0 +1,40 @@
+{
+  "reordered-stats.json": {
+    "bitPattern": "0x00",
+    "destination": {
+      "hostname": "target",
+    },
+    "format": "mtr-json",
+    "hops": [
+      {
+        "responders": [
+          {
+            "asns": [
+              64512,
+            ],
+            "ip": "2001:db8::1",
+          },
+        ],
+        "summary": {
+          "dropped": 0,
+          "geometricMeanRttMs": 1.5,
+          "lossPercent": 0,
+        },
+        "ttl": 3,
+      },
+      {
+        "summary": {
+          "sent": 5,
+        },
+        "ttl": 5,
+      },
+    ],
+    "packetSize": 64,
+    "source": {
+      "hostname": "origin",
+    },
+    "target": "target",
+    "testCycles": 5,
+    "typeOfService": 0,
+  },
+}
