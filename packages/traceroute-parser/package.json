@@ -1,6 +1,7 @@
 {
   "name": "traceroute-parser",
   "version": "0.0.1",
+  "description": "A pure JS library to parse traceroute and MTR output in browsers and Node.js.",
   "type": "module",
   "main": "src/index.ts",
   "files": [
@@ -11,10 +12,26 @@
     "url": "https://github.com/unbyte"
   },
   "license": "MIT",
-  "keywords": [],
+  "homepage": "https://github.com/unbyte/traceroute-parser#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unbyte/traceroute-parser.git",
+    "directory": "packages/traceroute-parser"
+  },
+  "bugs": {
+    "url": "https://github.com/unbyte/traceroute-parser/issues"
+  },
+  "keywords": [
+    "traceroute",
+    "tracert",
+    "mtr",
+    "nexttrace",
+    "globalping",
+    "parser"
+  ],
   "scripts": {
     "build": "tsdown",
-    "prepublishOnly": "turbo run build"
+    "prepack": "pnpm run build"
   },
   "publishConfig": {
     "access": "public",

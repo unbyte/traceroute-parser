@@ -1,6 +1,8 @@
 packages:
   - "packages/*"
 
+publishBranch: main
+
 allowBuilds:
   esbuild: false
   lefthook: false
