@@ -1,0 +1,4 @@
+traceroute to dest.example (192.0.2.1), 30 hops max, 60 byte packets
+ 4  gw (10.0.0.1) [AS64512] <MPLS:L=16,E=0,S=1,T=61>  0.000 ms !H  *  0.015 ms
+    alternate (192.0.2.3) [AS64513]  2.000 ms !<13>
+ 9  * *

@@ -1,0 +1,50 @@
+{
+  "status": "finished",
+  "resolvedAddress": "1.1.1.1",
+  "resolvedHostname": "lhr25s31-in-f14.1e100.net",
+  "hops": [
+    {
+      "stats": {
+        "min": 0,
+        "max": 0,
+        "avg": 0,
+        "total": 3,
+        "loss": 66.7,
+        "rcv": 1,
+        "drop": 2,
+        "stDev": 0,
+        "jMin": 0,
+        "jMax": 0,
+        "jAvg": 0
+      },
+      "timings": [
+        {
+          "rtt": 0
+        }
+      ],
+      "asn": [],
+      "resolvedAddress": "192.168.0.1",
+      "resolvedHostname": "192.168.0.1"
+    },
+    {
+      "stats": {
+        "min": null,
+        "max": null,
+        "avg": null,
+        "total": 3,
+        "loss": 100,
+        "rcv": 0,
+        "drop": 3,
+        "stDev": null,
+        "jMin": null,
+        "jMax": null,
+        "jAvg": null
+      },
+      "timings": [],
+      "asn": [],
+      "resolvedAddress": null,
+      "resolvedHostname": null
+    }
+  ],
+  "rawOutput": "Host                                                   Loss% Drop Rcv  Avg  StDev  Javg\n1. AS??? _gateway (192.168.0.1)                        66.7%    2   1  0.0    0.0   0.0\n2. AS??? (waiting for reply)"
+}

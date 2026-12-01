@@ -1,0 +1,6 @@
+IP Geo Data Provider: IP.SB
+traceroute to 192.0.2.8, 30 hops max, 52 byte packets, ICMP mode
+[H[2JHop  IP                   Lantency  ASN    Location        Owner
+4    gw (192.0.2.1)       1.00ms    64512  City, RG, CN    Example Transit
+     *
+9    192.0.2.9            0.00ms                           Example Network

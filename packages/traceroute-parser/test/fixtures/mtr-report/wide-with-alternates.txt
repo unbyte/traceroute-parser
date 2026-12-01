@@ -1,0 +1,6 @@
+Start: 2025-03-02T12:34:56+0000
+HOST: origin.example                         Snt  Loss%  Javg  Rcv
+ 4. AS64512 gw.example (192.0.2.1)            10  0.0%    0.1   10
+        192.0.2.2
+        [MPLS: Lbl 100 TC 0 S 1 TTL 63]
+ 9. AS??? ???                                10  100%      -    0

@@ -1,0 +1,50 @@
+{
+  "status": "finished",
+  "type": "traceroute",
+  "target": "target.example",
+  "createdAt": "2025-02-01T00:00:00Z",
+  "measurementOptions": {
+    "protocol": "UDP"
+  },
+  "results": [
+    {
+      "probe": {
+        "asn": 64512,
+        "network": "Test ISP",
+        "tags": ["eyeball-network"],
+        "resolvers": ["192.0.2.53"],
+        "city": "Shanghai",
+        "state": null,
+        "country": "CN",
+        "continent": "AS",
+        "latitude": 0,
+        "longitude": 12
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.9",
+        "resolvedHostname": "ptr.example",
+        "rawOutput": "traceroute to target.example (192.0.2.9), 20 hops max, 60 byte packets\n 1 * 192.0.2.1 0 ms 192.0.2.2 1 ms\n 2 * *",
+        "hops": [
+          {
+            "resolvedAddress": "192.0.2.1",
+            "resolvedHostname": "gateway",
+            "timings": [
+              {
+                "rtt": 0
+              },
+              {
+                "rtt": 1
+              }
+            ]
+          },
+          {
+            "resolvedAddress": null,
+            "resolvedHostname": null,
+            "timings": []
+          }
+        ]
+      }
+    }
+  ]
+}

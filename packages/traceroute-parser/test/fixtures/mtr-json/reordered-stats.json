@@ -1,0 +1,27 @@
+{
+  "report": {
+    "mtr": {
+      "src": "origin",
+      "dst": "target",
+      "tests": 5,
+      "psize": "64",
+      "bitpattern": "0x00",
+      "tos": 0
+    },
+    "hubs": [
+      {
+        "count": 3,
+        "host": "2001:db8::1",
+        "ASN": "AS64512",
+        "Loss%": 0,
+        "Gmean": 1.5,
+        "Drop": 0
+      },
+      {
+        "count": 5,
+        "host": "???",
+        "Snt": 5
+      }
+    ]
+  }
+}

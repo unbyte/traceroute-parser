@@ -1,0 +1,37 @@
+{
+  "Hops": [
+    [],
+    [
+      {
+        "TTL": 2,
+        "Success": true,
+        "Address": {
+          "IP": "fe80::1",
+          "Zone": "en0"
+        },
+        "RTT": 1234567,
+        "Hostname": "",
+        "Geo": {
+          "asnumber": "AS64512/AS64513",
+          "country_en": "Example",
+          "lat": 0,
+          "lng": 10
+        },
+        "MPLS": ["[MPLS: Lbl 99, TC 0, S 1, TTL 62]"]
+      },
+      {
+        "TTL": 2,
+        "Success": false,
+        "Address": null,
+        "RTT": 0
+      }
+    ]
+  ],
+  "TraceMapUrl": "https://example.test/map",
+  "StopReason": {
+    "reason": "max_hops",
+    "hop": 2,
+    "markers": ["!H"],
+    "responses": ["ICMP Host Unreachable"]
+  }
+}

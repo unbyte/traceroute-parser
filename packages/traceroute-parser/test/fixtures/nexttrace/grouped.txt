@@ -1,0 +1,12 @@
+NextTrace v1.7.6
+[NextTrace API] preferred API IP - 192.0.2.1
+IP Geo Data Provider: NextTrace-API
+10.0.0.1 -> 192.0.2.9 (example.test), 30 hops max, 52 byte packets, TCP mode
+1   192.0.2.2       [32mAS64512[0m   [EXAMPLE]  United States New York Example ISP
+    edge.example                    * ms / 1.00 ms
+    192.0.2.3       *        LAN Address
+                                    2.50 ms
+    [MPLS: Lbl 42, TC 1, S 1, TTL 61]
+3   *
+Trace Stopped: No Continuing Route Observed at Hop 3 (ICMP Host Unreachable (!H))
+MapTrace URL: https://example.test/map

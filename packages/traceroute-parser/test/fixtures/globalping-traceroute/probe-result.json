@@ -1,0 +1,25 @@
+{
+  "status": "finished",
+  "resolvedAddress": "216.239.38.21",
+  "resolvedHostname": "142.250.160.116",
+  "hops": [
+    {
+      "resolvedHostname": "_gateway",
+      "resolvedAddress": "192.168.0.1",
+      "timings": [
+        {
+          "rtt": 1.619
+        },
+        {
+          "rtt": 2.465
+        }
+      ]
+    },
+    {
+      "resolvedHostname": null,
+      "resolvedAddress": null,
+      "timings": []
+    }
+  ],
+  "rawOutput": "traceroute to hello.com (216.239.38.21), 20 hops max, 60 byte packets\n 1  _gateway (192.168.0.1)  1.619 ms  2.465 ms\n 2  * *"
+}

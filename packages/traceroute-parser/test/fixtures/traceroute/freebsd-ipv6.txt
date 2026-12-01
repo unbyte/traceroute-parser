@@ -1,0 +1,5 @@
+traceroute6: Warning: turner-tls.map.fastly.net has multiple addresses; using 2a04:4e42::323
+traceroute6 to turner-tls.map.fastly.net (2a04:4e42::323) from 2001:db8::1, 64 hops max, 20 byte packets
+ 1  * * *
+ 2  2001:db8::2  27.603 ms  28.659 ms  33.235 ms
+ 3  * * *

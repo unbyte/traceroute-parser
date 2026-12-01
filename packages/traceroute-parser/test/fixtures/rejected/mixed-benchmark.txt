@@ -1,0 +1,3 @@
+traceroute to target.example (192.0.2.1), 30 hops max, 60 byte packets
+ 1  gw (192.0.2.2) 1 ms
+Speed Test: 12 Mbps
