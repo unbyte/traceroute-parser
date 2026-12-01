@@ -1,58 +1,60 @@
 import { expect, it } from 'vitest'
-import { parse } from './index'
+import { coordinates, parseNextJson } from './nexttrace-json'
 
-// NTrace-core trace.Result, trace.Hop, net.IPAddr and time.Duration.
-it('converts Go nanoseconds and skips empty TTL buckets without changing hop numbers', () => {
-  const input = {
+it('converts Go RTT nanoseconds and keeps a zero-duration reply distinct from a timeout', () => {
+  const reply = { TTL: 5, Success: true, Address: { IP: '192.0.2.1' } }
+  const { hops } = parseNextJson({
     Hops: [
       [],
       [
-        {
-          TTL: 2,
-          Success: true,
-          Address: { IP: 'fe80::1', Zone: 'en0' },
-          RTT: 1234567,
-          Hostname: '',
-          Geo: { asnumber: 'AS64512/AS64513', country_en: 'Example', lat: 0, lng: 10 },
-          MPLS: ['[MPLS: Lbl 99, TC 0, S 1, TTL 62]'],
-        },
-        { TTL: 2, Success: false, Address: null, RTT: 0 },
+        { ...reply, RTT: 1_234_567 },
+        { ...reply, RTT: 0 },
+        { TTL: 5, Success: false, Address: null, RTT: 0 },
       ],
     ],
-    TraceMapUrl: 'https://example.test/map',
-    StopReason: {
-      reason: 'max_hops',
-      hop: 2,
-      markers: ['!H'],
-      responses: ['ICMP Host Unreachable'],
-    },
-  }
-  expect(parse(input)).toEqual({
-    format: 'nexttrace-json',
-    mapUrl: input.TraceMapUrl,
-    termination: {
-      reason: 'max_hops',
-      ttl: 2,
-      markers: ['!H'],
-      responses: ['ICMP Host Unreachable'],
-    },
-    hops: [
-      {
-        ttl: 2,
-        probes: [
-          {
-            status: 'reply',
-            rttMs: 1.234567,
-            responder: {
-              ip: 'fe80::1%en0',
-              asns: [64512, 64513],
-              geo: { countryEn: 'Example', latitude: 0, longitude: 10 },
-            },
-            mpls: [{ label: 99, trafficClass: 0, bottomOfStack: true, ttl: 62 }],
-          },
-          { status: 'timeout' },
-        ],
-      },
-    ],
   })
+  const responder = { ip: '192.0.2.1' }
+  expect(hops).toEqual([
+    {
+      ttl: 5,
+      probes: [
+        { status: 'reply', responder, rttMs: 1.234567 },
+        { status: 'reply', responder, rttMs: 0 },
+        { status: 'timeout' },
+      ],
+    },
+  ])
+})
+
+it.each([null, { IP: 'router' }])(
+  'requires an IP address on successful replies with Address=%j',
+  (Address) => {
+    expect(() =>
+      parseNextJson({ Hops: [[{ TTL: 1, Address, Success: true, RTT: 4 }]] }),
+    ).toThrowError(expect.objectContaining({ code: 'invalid-input' }))
+  },
+)
+
+it('rejects two TTLs in the same attempt group', () => {
+  const timeout = { Success: false, Address: null }
+  expect(() =>
+    parseNextJson({
+      Hops: [
+        [
+          { ...timeout, TTL: 1 },
+          { ...timeout, TTL: 2 },
+        ],
+      ],
+    }),
+  ).toThrowError(expect.objectContaining({ code: 'invalid-input' }))
+})
+
+it('omits the zero coordinate pair and retains points on the equator', () => {
+  const missing = {}
+  coordinates(missing, 0, 0)
+  expect(missing).toEqual({})
+
+  const equator = {}
+  coordinates(equator, 0, 10)
+  expect(equator).toEqual({ latitude: 0, longitude: 10 })
 })

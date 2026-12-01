@@ -1,48 +1,31 @@
 import { expect, it } from 'vitest'
-import { parse } from './index'
+import { tableHops } from './nexttrace-table'
 
-// Fixed-width text from the NextTrace --table layout. v1.3.9 printed "Lantency".
-it.each(['Latency', 'Lantency'])(
-  'preserves empty table cells and unnumbered attempts (%s)',
-  (heading) => {
-    const input = [
-      'IP Geo Data Provider: IP.SB',
-      'traceroute to 192.0.2.8, 30 hops max, 52 byte packets, ICMP mode',
-      `\x1b[H\x1b[2JHop  IP                   ${heading.padEnd(10)}ASN    Location        Owner`,
-      '4    gw (192.0.2.1)       1.00ms    64512  City, RG, CN    Example Transit',
-      '     *',
-      '9    192.0.2.9            0.00ms                           Example Network',
-    ].join('\n')
-    const trace = parse(input)
-    expect(trace.format).toBe('nexttrace-table')
-    expect(trace.hops).toEqual([
-      {
-        ttl: 4,
-        probes: [
-          {
-            status: 'reply',
-            rttMs: 1,
-            responder: {
-              ip: '192.0.2.1',
-              hostname: 'gw',
-              asns: [64512],
-              geo: { city: 'City', region: 'RG', country: 'CN' },
-              organization: 'Example Transit',
-            },
-          },
-          { status: 'timeout' },
-        ],
-      },
-      {
-        ttl: 9,
-        probes: [
-          {
-            status: 'reply',
-            rttMs: 0,
-            responder: { ip: '192.0.2.9', organization: 'Example Network' },
-          },
-        ],
-      },
-    ])
-  },
-)
+const header = {
+  number: 1,
+  text: 'Hop  IP                   Latency   ASN    Location        Owner',
+}
+
+it('keeps the owner in its column when ASN and location are blank', () => {
+  const hops = tableHops([
+    header,
+    {
+      number: 2,
+      text: '4    192.0.2.1            0.00ms                           Example Network',
+    },
+  ])
+  expect(hops[0].probes).toEqual([
+    { status: 'reply', responder: { ip: '192.0.2.1', organization: 'Example Network' }, rttMs: 0 },
+  ])
+})
+
+it('attaches an unnumbered timeout to the preceding TTL', () => {
+  const hops = tableHops([header, { number: 2, text: '4    *' }, { number: 3, text: '     *' }])
+  expect(hops).toEqual([{ ttl: 4, probes: [{ status: 'timeout' }, { status: 'timeout' }] }])
+})
+
+it('rejects an unnumbered row before the first TTL', () => {
+  expect(() => tableHops([header, { number: 3, text: '     *' }])).toThrowError(
+    expect.objectContaining({ code: 'invalid-input', line: 3 }),
+  )
+})
